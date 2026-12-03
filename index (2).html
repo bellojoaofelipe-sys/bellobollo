@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello's Bollos | Cardápio Digital</title>
+
+  <!-- Fontes elegantes com fallbacks seguros caso esteja offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuração de cores e tipografia da Bello's Bollos -->
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                bg: '#0b0706',
+                surface: '#160e0b',
+                card: '#1a120f',
+                input: '#1e1613',
+                orange: '#f97316',
+                orangeSoft: '#fb923c',
+                gold: '#f59e0b',
+                cream: '#fff8f2',
+                muted: '#c4b5ab'
+              }
+            },
+            fontFamily: {
+              display: ['Cinzel', 'Playfair Display', 'Georgia', 'serif'],
+              serif: ['Playfair Display', 'Georgia', 'serif'],
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+            },
+            boxShadow: {
+              'orange-glow': '0 0 32px rgba(249, 115, 22, 0.36)',
+              'orange-sm': '0 6px 20px rgba(249, 115, 22, 0.25)',
+              'card-dark': '0 12px 32px rgba(0, 0, 0, 0.62)'
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <!-- CSS embutido para contraste absoluto dos campos, autofill e resiliência offline -->
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0706;
+      color: #fff8f2;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Oculta barra de rolagem horizontal nos botões de categoria */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =====================================================================
+       CORREÇÃO DEFINITIVA DE CONTRASTE PARA TODOS OS CAMPOS DO FORMULÁRIO
+       Garante letra branco puro (#ffffff) e fundo escuro (#1e1613) sempre,
+       inclusive com preenchimento automático (autofill) em celular e PC.
+       ===================================================================== */
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      background-color: #1e1613 !important;
+      border: 1.5px solid #574840 !important;
+      caret-color: #f97316 !important;
+      color-scheme: dark !important;
+      opacity: 1 !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #a8a29e !important;
+      -webkit-text-fill-color: #a8a29e !important;
+      opacity: 1 !important;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none !important;
+      border-color: #f97316 !important;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25) !important;
+    }
+
+    /* Opções internas do <select> com alto contraste */
+    select option {
+      background-color: #1e1613 !important;
+      color: #ffffff !important;
+    }
+
+    /* Proteção contra preenchimento automático (Chrome, Edge, Safari, Android, iOS) */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active,
+    textarea:-webkit-autofill,
+    textarea:-webkit-autofill:hover,
+    textarea:-webkit-autofill:focus,
+    select:-webkit-autofill,
+    select:-webkit-autofill:hover,
+    select:-webkit-autofill:focus {
+      -webkit-text-fill-color: #ffffff !important;
+      color: #ffffff !important;
+      -webkit-box-shadow: 0 0 0 1000px #1e1613 inset !important;
+      box-shadow: 0 0 0 1000px #1e1613 inset !important;
+      caret-color: #f97316 !important;
+      border: 1.5px solid #574840 !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Ícone do calendário nativo bem visível em laranja */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(66%) sepia(79%) saturate(2250%) hue-rotate(354deg) brightness(102%) contrast(98%);
+      cursor: pointer;
+      opacity: 1;
+    }
+
+    /* Destaque vermelho para campos com erro de validação */
+    .field-invalid {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    /* Estilo dos cards de opção Radio (Pagamento Passo A e Passo B) */
+    .radio-option-card {
+      background-color: #1e1613;
+      border: 1.5px solid #574840;
+      transition: all 0.2s ease;
+    }
+    .radio-option-card:hover {
+      border-color: #fb923c;
+    }
+    .radio-option-card.is-selected {
+      background-color: rgba(249, 115, 22, 0.16);
+      border-color: #f97316;
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45);
+    }
+
+    /* Estilo de botões selecionáveis de Localização */
+    .loc-btn-card {
+      background-color: #1e1613;
+      border: 1.5px solid #574840;
+      transition: all 0.2s ease;
+    }
+    .loc-btn-card.is-active {
+      background-color: rgba(249, 115, 22, 0.18);
+      border-color: #f97316;
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.5);
+    }
+
+    /* Painel especial de Natal */
+    .christmas-panel {
+      background: linear-gradient(145deg, rgba(249, 115, 22, 0.16), rgba(245, 158, 11, 0.09), rgba(22, 14, 11, 0.96));
+    }
+
+    /* Rolagem suave dentro da gaveta do carrinho no celular */
+    .cart-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0706] text-[#fff8f2] pb-28 selection:bg-[#f97316] selection:text-black">
+
+  <!-- ==================== CABEÇALHO PRINCIPAL ==================== -->
+  <header class="relative overflow-hidden border-b border-[#f97316]/25 bg-gradient-to-b from-[#1f1006] via-[#0b0706] to-[#0b0706]">
+    <!-- Brilho ambiente laranja/dourado -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[90%] max-w-2xl rounded-full bg-[#f97316]/15 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-5xl px-4 pt-8 pb-7 text-center sm:pt-10 sm:pb-9">
+      <!-- Logo Circular (imagem 52129) com borda laranja brilhante -->
+      <div class="mx-auto mb-4 flex justify-center">
+        <div class="relative rounded-full p-1 bg-gradient-to-tr from-[#f97316] via-[#fb923c] to-[#f59e0b] shadow-orange-glow">
+          <img
+            id="brand-logo-img"
+            src="52129.jpeg"
+            alt="Logo Bello's Bollos"
+            data-base-id="52129"
+            data-ext-index="0"
+            data-fallback-label="Bello's Bollos"
+            data-is-logo="true"
+            onload="handleSmartImageLoad(this)"
+            onerror="handleSmartImageError(this)"
+            class="h-28 w-28 sm:h-36 sm:w-36 rounded-full object-cover bg-[#0b0706] border-2 border-[#0b0706]"
+          />
+        </div>
+      </div>
+
+      <!-- Nome da Loja -->
+      <h1 class="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-wider text-[#f97316] drop-shadow-[0_2px_18px_rgba(249,115,22,0.42)]">
+        BELLO'S BOLLOS
+      </h1>
+
+      <!-- Ornamento com Coração -->
+      <div class="mx-auto mt-2.5 mb-2 flex items-center justify-center gap-3 max-w-xs sm:max-w-sm">
+        <span class="h-[2px] flex-1 rounded-full bg-gradient-to-r from-transparent via-[#f97316]/80 to-[#f97316]"></span>
+        <svg class="h-5 w-5 text-[#f97316] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="h-[2px] flex-1 rounded-full bg-gradient-to-l from-transparent via-[#f97316]/80 to-[#f97316]"></span>
+      </div>
+
+      <!-- Slogan -->
+      <p class="font-display text-xs sm:text-sm tracking-[0.28em] text-[#fb923c] uppercase font-semibold">
+        UM PEDAÇO DE FELICIDADE
+      </p>
+
+      <!-- Aviso Principal no Topo -->
+      <div class="mx-auto mt-6 max-w-2xl rounded-2xl border border-[#f97316]/45 bg-gradient-to-r from-[#f97316]/15 via-[#1c1008] to-[#f97316]/15 p-4 sm:p-5 shadow-orange-sm">
+        <div class="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#f97316] px-3.5 py-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-black">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          SOMENTE POR ENCOMENDA
+        </div>
+
+        <p class="text-base sm:text-lg font-bold text-[#fff8f2] leading-snug">
+          Bolos caseiros e artesanais por encomenda com <span class="text-[#f97316]">1 dia de antecedência</span>
+        </p>
+
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-[#c4b5ab]">
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="h-4 w-4 text-[#f97316]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Entrega exclusiva em <strong class="text-white">Itaipuaçu / Maricá - RJ</strong>
+          </span>
+          <span class="text-[#f97316]">•</span>
+          <span class="font-bold text-[#fb923c]">Taxa fixa R$ 5,00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== BARRA FIXA DE CATEGORIAS + CARRINHO ==================== -->
+  <nav class="sticky top-0 z-30 border-b border-[#f97316]/25 bg-[#0b0706]/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+      <div class="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5">
+        <a href="#destaques-natal" class="shrink-0 rounded-full border border-[#f59e0b]/50 bg-[#f59e0b]/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-[#f59e0b] transition hover:bg-[#f59e0b] hover:text-black">
+          ✨ Destaques de Natal
+        </a>
+        <a href="#caseirinhos" class="shrink-0 rounded-full border border-[#f97316]/30 bg-[#160e0b] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#fff8f2] transition hover:border-[#f97316] hover:bg-[#f97316] hover:text-black">
+          Caseirinhos
+        </a>
+        <a href="#suculencia" class="shrink-0 rounded-full border border-[#f97316]/30 bg-[#160e0b] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#fff8f2] transition hover:border-[#f97316] hover:bg-[#f97316] hover:text-black">
+          Suculência em Dobro
+        </a>
+        <a href="#classicos" class="shrink-0 rounded-full border border-[#f97316]/30 bg-[#160e0b] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#fff8f2] transition hover:border-[#f97316] hover:bg-[#f97316] hover:text-black">
+          Clássicos Recheados
+        </a>
+      </div>
+
+      <!-- Botão Carrinho com Contador -->
+      <button
+        type="button"
+        onclick="openCartModal()"
+        aria-label="Abrir carrinho de encomendas"
+        class="relative shrink-0 flex items-center gap-2 rounded-full bg-[#f97316] px-3.5 py-2 text-xs sm:text-sm font-extrabold text-black shadow-orange-sm transition hover:bg-[#fb923c] active:scale-95"
+      >
+        <svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="hidden sm:inline">Carrinho</span>
+        <span id="nav-cart-count" class="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0b0706] px-1.5 text-[11px] font-extrabold text-[#f97316]">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== CONTEÚDO DO CARDÁPIO (4 SEÇÕES / 16 BOLOS) ==================== -->
+  <main id="menu-container" class="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 space-y-14">
+    <!-- Renderizado via JavaScript -->
+  </main>
+
+  <!-- ==================== RODAPÉ COM ENCOMENDAS DE OUTROS BOLOS E FESTAS ==================== -->
+  <section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+    <div class="relative overflow-hidden rounded-3xl border border-[#f97316]/40 bg-gradient-to-br from-[#211207] via-[#160e0b] to-[#100906] p-6 sm:p-10 text-center shadow-card-dark">
+      <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#f97316]/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-[#f59e0b]/10 blur-3xl"></div>
+
+      <div class="relative mx-auto max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[#f97316]/45 bg-[#f97316]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#fb923c]">
+          🎂 Bolos Personalizados &amp; Festas
+        </span>
+
+        <h2 class="mt-4 font-display text-2xl sm:text-3xl font-bold text-[#fff8f2]">
+          Procurando outro sabor ou um <span class="text-[#f97316]">Bolo para Festa</span>?
+        </h2>
+
+        <p class="mt-3 text-sm sm:text-base text-[#c4b5ab] leading-relaxed">
+          Também aceitamos encomendas de outros bolos personalizados e bolos especiais para festas e comemorações!
+          Chame a nossa equipe no WhatsApp para escolher massas, recheios, tamanhos e decorações sob medida.
+        </p>
+
+        <div class="mt-6 flex justify-center">
+          <a
+            href="https://wa.me/5521974534233?text=Ol%C3%A1%20Bello%27s%20Bollos!%20%F0%9F%A7%A1%20Gostaria%20de%20saber%20mais%20sobre%20encomendas%20de%20outros%20bolos%20personalizados%20ou%20bolos%20para%20festas!"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#25D366] to-[#1EB854] px-6 py-3.5 text-sm sm:text-base font-extrabold text-black shadow-lg transition hover:brightness-110 active:scale-95"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.031 2C6.504 2 2 6.504 2 12.031c0 1.766.461 3.49 1.337 5.011L2 22l5.088-1.334a9.98 9.98 0 0 0 4.943 1.307h.004c5.526 0 10.03-4.504 10.03-10.031C22.065 6.504 17.561 2 12.031 2zm5.847 14.23c-.248.698-1.44 1.336-1.99 1.418-.512.077-1.158.11-1.87-.117-.431-.137-.986-.32-1.694-.626-2.98-1.287-4.926-4.294-5.075-4.492-.149-.198-1.212-1.613-1.212-3.078 0-1.464.767-2.184 1.039-2.482.273-.297.595-.372.793-.372.198 0 .396.002.57.01.183.009.428-.07.67.512.248.595.843 2.058.917 2.207.074.149.124.322.025.52-.099.198-.149.322-.297.496-.149.173-.313.387-.446.52-.149.149-.304.31-.13.608.173.297.772 1.273 1.658 2.062 1.14 1.016 2.101 1.331 2.398 1.48.298.149.471.124.645-.074.173-.198.744-.867.942-1.164.198-.298.396-.248.669-.149.273.099 1.735.818 2.032.967.298.149.496.223.57.347.074.124.074.719-.174 1.417z"/>
+            </svg>
+            Falar no WhatsApp (21) 97453-4233
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé Institucional -->
+  <footer class="border-t border-[#f97316]/20 bg-[#080504] py-8 text-center text-xs text-[#c4b5ab]">
+    <p class="font-display text-base font-bold tracking-wider text-[#f97316]">BELLO'S BOLLOS</p>
+    <p class="mt-1">Um pedaço de felicidade • Itaipuaçu / Maricá - RJ</p>
+    <p class="mt-1 text-[#c4b5ab]/80">WhatsApp para encomendas: (21) 97453-4233</p>
+  </footer>
+
+  <!-- ==================== BARRA FLUTUANTE DO CARRINHO ==================== -->
+  <div id="floating-cart-bar" class="fixed bottom-4 left-1/2 z-40 hidden w-[94%] max-w-2xl -translate-x-1/2">
+    <button
+      type="button"
+      onclick="openCartModal()"
+      class="flex w-full items-center justify-between rounded-2xl border border-[#fb923c]/70 bg-gradient-to-r from-[#ea580c] via-[#f97316] to-[#f59e0b] px-4 py-3.5 text-black shadow-[0_12px_35px_rgba(249,115,22,0.45)] transition hover:brightness-105 active:scale-[0.99]"
+    >
+      <div class="flex items-center gap-3">
+        <span id="floating-cart-qty" class="flex h-8 min-w-[32px] items-center justify-center rounded-xl bg-[#0b0706] px-2 text-sm font-extrabold text-[#f97316]">0</span>
+        <div class="text-left">
+          <p class="text-[11px] font-bold uppercase tracking-wide text-black/80">Total com entrega</p>
+          <p id="floating-cart-total" class="text-base font-extrabold text-black leading-tight">R$ 0,00</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-xl bg-[#0b0706] px-4 py-2 text-xs sm:text-sm font-extrabold text-[#f97316]">
+        Ver Carrinho
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <!-- ==================== TOAST DE FEEDBACK ==================== -->
+  <div id="toast" class="pointer-events-none fixed top-20 left-1/2 z-50 -translate-x-1/2 opacity-0 transition-all duration-300">
+    <div class="flex items-center gap-2 rounded-full border border-[#f97316]/60 bg-[#1a100a] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-orange-sm">
+      <span>🍰</span>
+      <span id="toast-message">Bolo adicionado ao carrinho!</span>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LIGHTBOX (VER FOTO AMPLIADA) ==================== -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onclick="closeLightbox()">
+    <div class="relative max-w-2xl w-full rounded-3xl border border-[#f97316]/45 bg-[#160e0b] p-3 sm:p-4 shadow-2xl animate-fade-up" onclick="event.stopPropagation()">
+      <button
+        type="button"
+        onclick="closeLightbox()"
+        aria-label="Fechar foto ampliada"
+        class="absolute -top-3 -right-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#f97316] text-black font-extrabold shadow-lg transition hover:bg-[#fb923c]"
+      >
+        ✕
+      </button>
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        class="max-h-[72vh] w-full rounded-2xl object-contain bg-[#0b0706]"
+      />
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-2">
+        <div>
+          <h3 id="lightbox-title" class="font-display text-lg font-bold text-[#fff8f2]"></h3>
+          <p id="lightbox-yield" class="text-xs text-[#c4b5ab]"></p>
+        </div>
+        <span id="lightbox-price" class="text-lg font-extrabold text-[#f97316]"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL / GAVETA DESLIZANTE DO CARRINHO E CHECKOUT ==================== -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm" onclick="closeCartModal()">
+    <div
+      class="relative flex max-h-[94dvh] sm:max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-[#f97316]/40 bg-[#160e0b] shadow-2xl animate-fade-up"
+      onclick="event.stopPropagation()"
+    >
+      <!-- Cabeçalho da Gaveta -->
+      <div class="flex shrink-0 items-center justify-between border-b border-[#f97316]/25 bg-[#1f1208] px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f97316]/20 text-[#f97316]">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Seu Carrinho</h2>
+            <p class="text-[11px] text-[#fb923c]">Bello's Bollos • Encomenda Artesanal</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeCartModal()"
+          aria-label="Fechar carrinho"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-[#f97316] hover:text-black"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Área Rolável do Carrinho e Formulário -->
+      <div id="cart-scroll-area" class="cart-scroll flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-5">
+        <!-- Lembrete de Antecedência -->
+        <div class="rounded-xl border border-[#f97316]/40 bg-[#f97316]/10 px-3.5 py-2.5 text-xs text-[#fff8f2] flex items-start gap-2">
+          <span class="text-sm shrink-0">📅</span>
+          <p><strong>Atenção:</strong> todos os bolos são preparados por encomenda com no mínimo <strong>1 dia de antecedência</strong>.</p>
+        </div>
+
+        <!-- Lista de Itens do Carrinho -->
+        <div id="cart-items-list" class="space-y-3"></div>
+
+        <!-- Bloco exibido quando há itens no carrinho -->
+        <div id="cart-content-wrapper" class="hidden space-y-5 pb-4">
+          <!-- Resumo Parcial em Tempo Real -->
+          <div class="rounded-2xl border border-[#574840]/70 bg-[#1a120f] p-4 space-y-2 text-sm">
+            <div class="flex justify-between text-[#c4b5ab]">
+              <span>Subtotal dos bolos</span>
+              <span id="top-summary-subtotal" class="font-semibold text-white">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-[#c4b5ab]">
+              <span>Taxa de entrega (Itaipuaçu / Maricá - RJ)</span>
+              <span class="font-semibold text-[#fb923c]">R$ 5,00</span>
+            </div>
+            <div class="border-t border-white/10 pt-2.5 flex justify-between items-center text-base">
+              <span class="font-bold text-white">Total do Pedido</span>
+              <span id="top-summary-total" class="text-xl font-extrabold text-[#f97316]">R$ 0,00</span>
+            </div>
+          </div>
+
+          <!-- Formulário SEM atributo required (validação 100% em JavaScript) -->
+          <form id="checkout-form" novalidate onsubmit="return false;" class="space-y-5">
+
+            <!-- ========== 1. LOCALIZAÇÃO (EXCLUSIVO ITAIPUAÇU) ========== -->
+            <div class="space-y-3 rounded-2xl border border-[#574840]/60 bg-[#1a120f] p-4">
+              <h3 class="font-display text-sm font-bold uppercase tracking-wider text-[#fb923c]">
+                📍 1. Local de Entrega
+              </h3>
+              <p class="text-xs font-semibold text-white">
+                A entrega será em Itaipuaçu / Maricá - RJ?
+              </p>
+
+              <!-- Dois botões grandes selecionáveis -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  id="btn-loc-itaipuacu"
+                  onclick="selectLocationMode('itaipuacu')"
+                  class="loc-btn-card is-active flex flex-col items-start rounded-xl p-3.5 text-left"
+                >
+                  <span class="text-sm font-extrabold text-white">✅ Sim, moro em Itaipuaçu</span>
+                  <span class="mt-0.5 text-[11px] text-[#c4b5ab]">Entrega disponível • Taxa R$ 5,00</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-loc-fora"
+                  onclick="selectLocationMode('fora')"
+                  class="loc-btn-card flex flex-col items-start rounded-xl p-3.5 text-left"
+                >
+                  <span class="text-sm font-extrabold text-white">🗺️ Não, moro fora de Itaipuaçu</span>
+                  <span class="mt-0.5 text-[11px] text-[#c4b5ab]">Outro bairro ou cidade</span>
+                </button>
+              </div>
+
+              <!-- Campos de Endereço em Itaipuaçu (visíveis por padrão) -->
+              <div id="itaipuacu-fields" class="space-y-3 pt-1">
+                <div>
+                  <label for="customer-street" class="mb-1.5 block text-xs font-semibold text-white">
+                    Rua / Avenida <span class="text-[#f97316]">*</span>
+                  </label>
+                  <input
+                    id="customer-street"
+                    type="text"
+                    autocomplete="street-address"
+                    placeholder="Ex: Rua Professor Cardoso de Menezes"
+                    oninput="clearFieldError(this)"
+                    class="w-full rounded-xl px-3.5 py-3 text-sm"
+                  />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="customer-number" class="mb-1.5 block text-xs font-semibold text-white">
+                      Número / Quadra / Lote <span class="text-[#f97316]">*</span>
+                    </label>
+                    <input
+                      id="customer-number"
+                      type="text"
+                      placeholder="Ex: 120 / Qd 10 Lt 5"
+                      oninput="clearFieldError(this)"
+                      class="w-full rounded-xl px-3.5 py-3 text-sm"
+                    />
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label for="customer-neighborhood" class="mb-1.5 block text-xs font-semibold text-white">
+                      Bairro / Ponto de Referência <span class="text-[#f97316]">*</span>
+                    </label>
+                    <input
+                      id="customer-neighborhood"
+                      type="text"
+                      placeholder="Ex: Barroco, próximo à praça..."
+                      oninput="clearFieldError(this)"
+                      class="w-full rounded-xl px-3.5 py-3 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Aviso amigável para quem mora fora de Itaipuaçu -->
+              <div id="fora-area-notice" class="hidden rounded-xl border border-[#f97316]/60 bg-[#261409] p-4 text-center space-y-3">
+                <p class="text-sm font-bold text-[#fb923c]">🧡 Entrega exclusiva em Itaipuaçu / Maricá - RJ</p>
+                <p class="text-xs text-[#fff8f2] leading-relaxed">
+                  No momento, realizamos entregas somente em <strong>Itaipuaçu (Maricá - RJ)</strong> para que seu bolo chegue fresquinho e perfeito.
+                  Se desejar <strong>combinar uma retirada</strong>, fale diretamente conosco no WhatsApp!
+                </p>
+                <a
+                  href="https://wa.me/5521974534233?text=Ol%C3%A1%20Bello%27s%20Bollos!%20%F0%9F%A7%A1%20Moro%20fora%20de%20Itaipua%C3%A7u%2C%20mas%20gostaria%20de%20combinar%20a%20retirada%20da%20minha%20encomenda!"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-xs sm:text-sm font-extrabold text-black shadow transition hover:brightness-110"
+                >
+                  💬 Combinar retirada no WhatsApp (21) 97453-4233
+                </a>
+              </div>
+            </div>
+
+            <!-- ========== 2. DADOS DA ENCOMENDA ========== -->
+            <div class="space-y-3.5 rounded-2xl border border-[#574840]/60 bg-[#1a120f] p-4">
+              <h3 class="font-display text-sm font-bold uppercase tracking-wider text-[#fb923c]">
+                📝 2. Dados da Encomenda
+              </h3>
+
+              <!-- Nome Completo -->
+              <div>
+                <label for="customer-name" class="mb-1.5 block text-xs font-semibold text-white">
+                  Nome completo <span class="text-[#f97316]">*</span>
+                </label>
+                <input
+                  id="customer-name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Digite seu nome completo"
+                  oninput="clearFieldError(this)"
+                  class="w-full rounded-xl px-3.5 py-3 text-sm"
+                />
+              </div>
+
+              <!-- Data e Horário -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="order-date" class="mb-1.5 block text-xs font-semibold text-white">
+                    Data da entrega <span class="text-[#f97316]">*</span>
+                  </label>
+                  <input
+                    id="order-date"
+                    type="date"
+                    onchange="clearFieldError(this)"
+                    class="w-full rounded-xl px-3.5 py-3 text-sm"
+                  />
+                  <p class="mt-1.5 text-[11px] text-[#fb923c]">
+                    * Encomendas com no mínimo 1 dia de antecedência (a partir de amanhã).
+                  </p>
+                </div>
+
+                <div>
+                  <label for="order-time" class="mb-1.5 block text-xs font-semibold text-white">
+                    Horário preferencial <span class="text-[#f97316]">*</span>
+                  </label>
+                  <select
+                    id="order-time"
+                    onchange="clearFieldError(this)"
+                    class="w-full rounded-xl px-3.5 py-3 text-sm"
+                  >
+                    <option value="Manhã (09h às 12h)">Manhã (09h às 12h)</option>
+                    <option value="Início da Tarde (12h às 15h)">Início da Tarde (12h às 15h)</option>
+                    <option value="Fim de Tarde (15h às 18h)">Fim de Tarde (15h às 18h)</option>
+                    <option value="A combinar no WhatsApp">A combinar no WhatsApp</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Observações -->
+              <div>
+                <label for="customer-notes" class="mb-1.5 block text-xs font-semibold text-white">
+                  Observações <span class="font-normal text-[#c4b5ab]">(opcional)</span>
+                </label>
+                <textarea
+                  id="customer-notes"
+                  rows="2"
+                  placeholder="Ex: Recadinho especial, portão azul, avisar ao chegar..."
+                  class="w-full rounded-xl px-3.5 py-2.5 text-sm resize-none"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- ========== 3. PAGAMENTO (50% SINAL ONLINE OBRIGATÓRIO) ========== -->
+            <div class="space-y-4 rounded-2xl border border-[#f97316]/45 bg-[#1d120b] p-4">
+              <h3 class="font-display text-sm font-bold uppercase tracking-wider text-[#f97316]">
+                💳 3. Forma de Pagamento
+              </h3>
+
+              <!-- Quadro de Aviso em Destaque -->
+              <div class="rounded-xl border border-[#f59e0b]/60 bg-[#f59e0b]/15 p-3.5 text-xs leading-relaxed text-[#fff8f2]">
+                <strong class="text-[#f59e0b]">⚠️ Regra de Pagamento:</strong> Para garantir sua encomenda e iniciar o preparo, é necessário o pagamento antecipado de <strong>50% do valor total online (PIX ou Link de Cartão)</strong>. <em>Não aceitamos pagamento integral somente na entrega.</em>
+              </div>
+
+              <!-- Passo A: 50% Online (na hora) -->
+              <div class="space-y-2">
+                <p class="text-xs font-bold text-white">
+                  Passo A — Pagamento dos 50% Online (na hora): <span class="text-[#f97316]">*</span>
+                </p>
+
+                <div class="space-y-2" id="deposit-options-group">
+                  <label class="radio-option-card is-selected flex cursor-pointer items-center gap-3 rounded-xl p-3">
+                    <input
+                      type="radio"
+                      name="payment-deposit"
+                      value="PIX Online (na hora)"
+                      checked
+                      onchange="syncPaymentRadios()"
+                      class="h-4 w-4 accent-[#f97316] shrink-0"
+                    />
+                    <div class="text-sm">
+                      <span class="font-bold text-white block">PIX Online (na hora)</span>
+                      <span class="text-[11px] text-[#c4b5ab]">Enviaremos a chave PIX no WhatsApp para confirmar</span>
+                    </div>
+                  </label>
+
+                  <label class="radio-option-card flex cursor-pointer items-center gap-3 rounded-xl p-3">
+                    <input
+                      type="radio"
+                      name="payment-deposit"
+                      value="Cartão Online (via Link de Pagamento na hora)"
+                      onchange="syncPaymentRadios()"
+                      class="h-4 w-4 accent-[#f97316] shrink-0"
+                    />
+                    <div class="text-sm">
+                      <span class="font-bold text-white block">Cartão Online (via Link de Pagamento na hora)</span>
+                      <span class="text-[11px] text-[#c4b5ab]">Enviaremos o link seguro de pagamento no WhatsApp</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Passo B: Como pagar os outros 50% -->
+              <div class="space-y-2 pt-1">
+                <p class="text-xs font-bold text-white">
+                  Passo B — Como pagar os outros 50%: <span class="text-[#f97316]">*</span>
+                </p>
+
+                <div class="space-y-2" id="remaining-options-group">
+                  <label class="radio-option-card is-selected flex cursor-pointer items-center gap-3 rounded-xl p-3">
+                    <input
+                      type="radio"
+                      name="payment-remaining"
+                      value="Cartão na entrega (maquininha)"
+                      checked
+                      onchange="syncPaymentRadios()"
+                      class="h-4 w-4 accent-[#f97316] shrink-0"
+                    />
+                    <span class="text-sm font-bold text-white">Cartão na entrega (maquininha)</span>
+                  </label>
+
+                  <label class="radio-option-card flex cursor-pointer items-center gap-3 rounded-xl p-3">
+                    <input
+                      type="radio"
+                      name="payment-remaining"
+                      value="PIX na entrega"
+                      onchange="syncPaymentRadios()"
+                      class="h-4 w-4 accent-[#f97316] shrink-0"
+                    />
+                    <span class="text-sm font-bold text-white">PIX na entrega</span>
+                  </label>
+
+                  <label class="radio-option-card flex cursor-pointer items-center gap-3 rounded-xl p-3">
+                    <input
+                      type="radio"
+                      name="payment-remaining"
+                      value="Dinheiro na entrega"
+                      onchange="syncPaymentRadios()"
+                      class="h-4 w-4 accent-[#f97316] shrink-0"
+                    />
+                    <span class="text-sm font-bold text-white">Dinheiro na entrega</span>
+                  </label>
+
+                  <label class="radio-option-card flex cursor-pointer items-center gap-3 rounded-xl p-3">
+                    <input
+                      type="radio"
+                      name="payment-remaining"
+                      value="Pagar 100% antecipado agora (Online)"
+                      onchange="syncPaymentRadios()"
+                      class="h-4 w-4 accent-[#f97316] shrink-0"
+                    />
+                    <div class="text-sm">
+                      <span class="font-bold text-white block">Pagar 100% antecipado agora (Online)</span>
+                      <span class="text-[11px] text-[#c4b5ab]">Nada a pagar na entrega</span>
+                    </div>
+                  </label>
+                </div>
+
+                <!-- Campo opcional de troco (exibido apenas se selecionar Dinheiro na entrega) -->
+                <div id="cash-change-wrapper" class="hidden pt-2">
+                  <label for="cash-change" class="mb-1.5 block text-xs font-semibold text-white">
+                    Troco para quanto? <span class="font-normal text-[#fb923c]">(sobre os 50% restantes)</span>
+                  </label>
+                  <input
+                    id="cash-change"
+                    type="text"
+                    placeholder="Ex: Troco para R$ 100,00 ou não preciso de troco"
+                    class="w-full rounded-xl px-3.5 py-3 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- ========== RESUMO FINANCEIRO DESTACADO LOGO ACIMA DO BOTÃO VERDE ========== -->
+            <div class="rounded-2xl border-2 border-[#f97316]/60 bg-gradient-to-br from-[#231409] via-[#1a100a] to-[#140c08] p-4 space-y-2.5 shadow-orange-sm">
+              <div class="flex items-center justify-between text-sm text-[#c4b5ab]">
+                <span>Total do Pedido <span class="text-xs">(com taxa de R$ 5,00)</span></span>
+                <span id="final-summary-total" class="text-base font-extrabold text-white">R$ 0,00</span>
+              </div>
+
+              <div class="rounded-xl border border-[#f59e0b]/50 bg-[#f97316]/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span id="final-summary-deposit-label" class="text-xs sm:text-sm font-extrabold text-[#fb923c]">
+                  🔐 Sinal Online Agora (50%)
+                </span>
+                <span id="final-summary-deposit" class="text-lg sm:text-xl font-black text-[#f59e0b]">
+                  R$ 0,00
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between text-xs sm:text-sm px-1">
+                <span id="final-summary-remaining-label" class="font-semibold text-[#c4b5ab]">
+                  🛵 Restante na Entrega (50%)
+                </span>
+                <span id="final-summary-remaining" class="font-extrabold text-white">
+                  R$ 0,00
+                </span>
+              </div>
+            </div>
+
+            <!-- ========== CAIXA DE ALERTA DE VALIDAÇÃO (VERMELHA/LARANJA BEM VISÍVEL) ========== -->
+            <div id="validation-alert" class="hidden rounded-2xl border-2 border-red-500 bg-red-950/85 p-4 text-left shadow-lg">
+              <p class="text-xs sm:text-sm font-extrabold text-red-200 flex items-center gap-2">
+                <span>⚠️</span> Por favor, verifique os itens abaixo para continuar:
+              </p>
+              <ul id="validation-alert-list" class="mt-2 list-disc space-y-1 pl-5 text-xs sm:text-sm font-medium text-white"></ul>
+            </div>
+
+            <!-- ========== BOTÃO VERDE "FINALIZAR PEDIDO NO WHATSAPP" (type="button") ========== -->
+            <button
+              type="button"
+              id="btn-finalize-whatsapp"
+              onclick="handleFinalizeOrder()"
+              class="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#25D366] to-[#16a34a] px-5 py-4 text-base font-extrabold text-black shadow-[0_10px_28px_rgba(37,211,102,0.35)] transition hover:brightness-110 active:scale-[0.98]"
+            >
+              <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.031 2C6.504 2 2 6.504 2 12.031c0 1.766.461 3.49 1.337 5.011L2 22l5.088-1.334a9.98 9.98 0 0 0 4.943 1.307h.004c5.526 0 10.03-4.504 10.03-10.031C22.065 6.504 17.561 2 12.031 2zm5.847 14.23c-.248.698-1.44 1.336-1.99 1.418-.512.077-1.158.11-1.87-.117-.431-.137-.986-.32-1.694-.626-2.98-1.287-4.926-4.294-5.075-4.492-.149-.198-1.212-1.613-1.212-3.078 0-1.464.767-2.184 1.039-2.482.273-.297.595-.372.793-.372.198 0 .396.002.57.01.183.009.428-.07.67.512.248.595.843 2.058.917 2.207.074.149.124.322.025.52-.099.198-.149.322-.297.496-.149.173-.313.387-.446.52-.149.149-.304.31-.13.608.173.297.772 1.273 1.658 2.062 1.14 1.016 2.101 1.331 2.398 1.48.298.149.471.124.645-.074.173-.198.744-.867.942-1.164.198-.298.396-.248.669-.149.273.099 1.735.818 2.032.967.298.149.496.223.57.347.074.124.074.719-.174 1.417z"/>
+              </svg>
+              Finalizar Pedido no WhatsApp
+            </button>
+
+            <!-- ========== CAIXA DE CONFIRMAÇÃO E GARANTIA DE ABERTURA DO WHATSAPP ========== -->
+            <div id="whatsapp-confirm-box" class="hidden rounded-2xl border-2 border-[#25D366]/70 bg-emerald-950/60 p-4 text-center space-y-3">
+              <p class="text-xs sm:text-sm font-bold text-emerald-200">
+                ✅ Pedido pronto! Caso o WhatsApp não tenha aberto automaticamente, use uma das opções abaixo:
+              </p>
+
+              <a
+                id="whatsapp-direct-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-extrabold text-black shadow transition hover:brightness-110"
+              >
+                📲 Abrir conversa no WhatsApp agora
+              </a>
+
+              <button
+                type="button"
+                id="btn-copy-summary"
+                onclick="copyOrderSummary()"
+                class="flex w-full items-center justify-center gap-2 rounded-xl border border-[#f97316]/60 bg-[#1e1613] px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:border-[#f97316] hover:bg-[#f97316]/20"
+              >
+                📋 Copiar resumo do pedido
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT COMPLETO ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTES E CARREGAMENTO INTELIGENTE DE IMAGENS LOCAIS
+    // =========================================================================
+    const WHATSAPP_NUMBER = '5521974534233';
+    const DELIVERY_FEE = 5.00;
+    const IMAGE_EXTENSIONS = ['jpeg', 'jpg', 'png', 'JPEG', 'JPG', 'PNG'];
+
+    // Guarda o caminho exato que carregou com sucesso para cada ID
+    const resolvedImageCache = {};
+
+    // Texto do último pedido montado (usado no botão "Copiar resumo do pedido")
+    let lastGeneratedMessage = '';
+
+    // Gera URL de fallback elegante caso nenhuma extensão local seja encontrada
+    function buildFallbackUrl(label, isLogo) {
+      const size = isLogo ? '300x300' : '600x450';
+      const safeLabel = encodeURIComponent(label || "Bello's Bollos");
+      return `https://placehold.co/${size}/160e0b/f97316?text=${safeLabel}`;
+    }
+
+    function getInitialImageSrc(baseId) {
+      if (resolvedImageCache[baseId]) {
+        return resolvedImageCache[baseId];
+      }
+      return `${baseId}.${IMAGE_EXTENSIONS[0]}`;
+    }
+
+    function handleSmartImageLoad(imgEl) {
+      if (!imgEl || imgEl.dataset.isFallback === 'true') return;
+      const baseId = imgEl.dataset.baseId;
+      if (baseId) {
+        resolvedImageCache[baseId] = imgEl.getAttribute('src') || imgEl.currentSrc || imgEl.src;
+      }
+    }
+
+    function handleSmartImageError(imgEl) {
+      if (!imgEl) return;
+      const baseId = imgEl.dataset.baseId;
+      const label = imgEl.dataset.fallbackLabel || "Bello's Bollos";
+      const isLogo = imgEl.dataset.isLogo === 'true';
+      const currentIndex = parseInt(imgEl.dataset.extIndex || '0', 10);
+      const nextIndex = currentIndex + 1;
+
+      if (baseId && nextIndex < IMAGE_EXTENSIONS.length) {
+        imgEl.dataset.extIndex = String(nextIndex);
+        imgEl.src = `${baseId}.${IMAGE_EXTENSIONS[nextIndex]}`;
+      } else {
+        imgEl.dataset.isFallback = 'true';
+        imgEl.onerror = null;
+        imgEl.src = buildFallbackUrl(label, isLogo);
+      }
+    }
+
+    // =========================================================================
+    // 2. OS 16 BOLOS EXATOS DIVIDIDOS NAS 4 SEÇÕES
+    // =========================================================================
+    const MENU_SECTIONS = [
+      {
+        id: 'destaques-natal',
+        title: 'DESTAQUES DE NATAL',
+        subtitle: 'Edição Especial de Natal • Encomende para deixar sua ceia inesquecível',
+        isChristmas: true,
+        items: [
+          {
+            id: 'cheesecake-rubi',
+            name: 'Cheesecake Rubi dos Alpes',
+            cartName: 'Cheesecake Rubi dos Alpes (Destaque de Natal)',
+            price: 200.00,
+            yieldText: 'Rende 15 a 20 fatias',
+            imageId: '52197'
+          },
+          {
+            id: 'bolo-natalino',
+            name: 'Bolo Natalino',
+            cartName: 'Bolo Natalino (Destaque de Natal)',
+            price: 50.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52196'
+          }
+        ]
+      },
+      {
+        id: 'caseirinhos',
+        title: 'CASEIRINHOS',
+        subtitle: 'O sabor afetivo do bolo caseiro fresquinho feito com carinho',
+        isChristmas: false,
+        items: [
+          {
+            id: 'fuba-erva-doce',
+            name: 'Bolo de Fubá com Erva Doce',
+            cartName: 'Bolo de Fubá com Erva Doce',
+            price: 28.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52185'
+          },
+          {
+            id: 'nozes-caseirinho',
+            name: 'Bolo de Nozes',
+            cartName: 'Bolo de Nozes (Caseirinho)',
+            price: 40.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52133'
+          },
+          {
+            id: 'cenoura-caseirinho',
+            name: 'Bolo de Cenoura',
+            cartName: 'Bolo de Cenoura',
+            price: 35.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52150'
+          },
+          {
+            id: 'cuca-banana',
+            name: 'Bolo Cuca de Banana com Farofa Doce',
+            cartName: 'Bolo Cuca de Banana com Farofa Doce',
+            price: 38.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52193'
+          },
+          {
+            id: 'laranja-veu-noiva',
+            name: 'Bolo de Laranja Véu de Noiva',
+            cartName: 'Bolo de Laranja Véu de Noiva',
+            price: 35.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52192'
+          },
+          {
+            id: 'cuca-maca',
+            name: 'Bolo de Cuca de Maçã',
+            cartName: 'Bolo de Cuca de Maçã',
+            price: 38.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52142'
+          }
+        ]
+      },
+      {
+        id: 'suculencia',
+        title: 'SUCULÊNCIA EM DOBRO',
+        subtitle: 'Caldas generosas e massas irresistivelmente molhadinhas',
+        isChristmas: false,
+        items: [
+          {
+            id: 'cenoura-vulcao',
+            name: 'Bolo de Cenoura com Calda Vulcão',
+            cartName: 'Bolo de Cenoura com Calda Vulcão',
+            price: 60.00,
+            yieldText: 'Rende 10 fatias',
+            imageId: '52126'
+          },
+          {
+            id: 'laranja-suculento',
+            name: 'Laranja Suculento',
+            cartName: 'Laranja Suculento',
+            price: 45.00,
+            yieldText: 'Rende 20 fatias suculentas',
+            imageId: '52140'
+          },
+          {
+            id: 'brigadeirao-bombom',
+            name: 'Brigadeirão Bombom',
+            cartName: 'Brigadeirão Bombom',
+            price: 80.00,
+            yieldText: 'Rende 20 fatias',
+            imageId: '52139'
+          }
+        ]
+      },
+      {
+        id: 'classicos',
+        title: 'CLÁSSICOS RECHEADOS',
+        subtitle: 'Camadas fartas de recheio artesanal para momentos especiais',
+        isChristmas: false,
+        items: [
+          {
+            id: 'mousse-chocolate-morango',
+            name: 'Bolo de Mousse de Chocolate com Morangos',
+            cartName: 'Bolo de Mousse de Chocolate com Morangos',
+            price: 150.00,
+            yieldText: 'Rende 20 fatias',
+            imageId: '52132'
+          },
+          {
+            id: 'red-velvet',
+            name: 'Red Velvet Tradicional',
+            cartName: 'Red Velvet Tradicional',
+            price: 150.00,
+            yieldText: 'Rende 20 fatias',
+            imageId: '52135'
+          },
+          {
+            id: 'nozes-recheado',
+            name: 'Bolo de Nozes (Recheado)',
+            cartName: 'Bolo de Nozes (Recheado)',
+            price: 180.00,
+            yieldText: 'Rende 20 fatias',
+            imageId: '52134'
+          },
+          {
+            id: 'abacaxi-coco-doce-leite',
+            name: 'Bolo de Abacaxi com Coco e Doce de Leite',
+            cartName: 'Bolo de Abacaxi com Coco e Doce de Leite',
+            price: 180.00,
+            yieldText: 'Rende 20 fatias',
+            imageId: '52138'
+          },
+          {
+            id: 'mousse-morango-choc-branco',
+            name: 'Bolo de Mousse de Morango com Chocolate Branco',
+            cartName: 'Bolo de Mousse de Morango com Chocolate Branco',
+            price: 160.00,
+            yieldText: 'Rende 20 fatias',
+            imageId: '52136'
+          }
+        ]
+      }
+    ];
+
+    const ALL_PRODUCTS = {};
+    MENU_SECTIONS.forEach(function (sec) {
+      sec.items.forEach(function (item) {
+        ALL_PRODUCTS[item.id] = item;
+      });
+    });
+
+    // =========================================================================
+    // 3. ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let cart = {}; // { [productId]: quantidade }
+    let locationMode = 'itaipuacu'; // 'itaipuacu' (padrão) | 'fora'
+    let toastTimer = null;
+
+    // =========================================================================
+    // 4. UTILITÁRIOS
+    // =========================================================================
+    function formatBRL(value) {
+      return Number(value || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getTomorrowDateISO() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const yyyy = tomorrow.getFullYear();
+      const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const dd = String(tomorrow.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate || isoDate.indexOf('-') === -1) return isoDate;
+      const parts = isoDate.split('-');
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DO CARDÁPIO
+    // =========================================================================
+    function buildCardActionHTML(productId) {
+      const qty = cart[productId] || 0;
+      if (qty > 0) {
+        return `
+          <div class="flex items-center justify-between rounded-xl border border-[#f97316] bg-[#f97316]/15 p-1">
+            <button type="button" onclick="updateCart('${productId}', -1)" aria-label="Diminuir quantidade" class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#160e0b] text-lg font-extrabold text-[#f97316] transition hover:bg-[#f97316] hover:text-black">−</button>
+            <span class="px-3 text-sm font-extrabold text-white">${qty} no carrinho</span>
+            <button type="button" onclick="updateCart('${productId}', 1)" aria-label="Aumentar quantidade" class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f97316] text-lg font-extrabold text-black transition hover:bg-[#fb923c]">+</button>
+          </div>
+        `;
+      }
+      return `
+        <button type="button" onclick="updateCart('${productId}', 1)" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f97316] px-4 py-3 text-sm font-extrabold text-black shadow-orange-sm transition hover:bg-[#fb923c] active:scale-[0.98]">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Adicionar ao carrinho
+        </button>
+      `;
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menu-container');
+      if (!container) return;
+
+      container.innerHTML = MENU_SECTIONS.map(function (section) {
+        const isXmas = section.isChristmas;
+        const headerBadge = isXmas
+          ? `<span class="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/55 bg-[#f59e0b]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#f59e0b]">✨ EDIÇÃO ESPECIAL DE NATAL</span>`
+          : '';
+
+        const sectionWrapperClass = isXmas
+          ? 'scroll-mt-20 rounded-3xl border border-[#f59e0b]/40 christmas-panel p-4 sm:p-7 shadow-orange-sm'
+          : 'scroll-mt-20';
+
+        const gridCols = isXmas
+          ? 'grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6'
+          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6';
+
+        const cardsHtml = section.items.map(function (item) {
+          const safeName = escapeAttr(item.name);
+          const initialSrc = getInitialImageSrc(item.imageId);
+
+          return `
+            <article class="group flex flex-col overflow-hidden rounded-2xl border ${isXmas ? 'border-[#f59e0b]/45 bg-[#19110c]' : 'border-white/10 bg-[#160e0b]'} shadow-card-dark transition duration-300 hover:border-[#f97316]/70">
+              <!-- Foto clicável com botão Ver Foto -->
+              <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#0b0706] cursor-pointer" onclick="openLightbox('${item.id}')">
+                <img
+                  id="product-img-${item.id}"
+                  src="${initialSrc}"
+                  alt="${safeName}"
+                  data-base-id="${item.imageId}"
+                  data-ext-index="0"
+                  data-fallback-label="${safeName}"
+                  data-is-logo="false"
+                  onload="handleSmartImageLoad(this)"
+                  onerror="handleSmartImageError(this)"
+                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+
+                <!-- Selos -->
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 pr-3">
+                  ${isXmas ? `<span class="rounded-full bg-[#f59e0b] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-black shadow">✨ EDIÇÃO ESPECIAL DE NATAL</span>` : ''}
+                  <span class="rounded-full border border-[#f97316]/60 bg-black/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#fb923c] backdrop-blur-sm">SOB ENCOMENDA</span>
+                </div>
+
+                <!-- Botão Ver Foto -->
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); openLightbox('${item.id}');"
+                  class="absolute bottom-2.5 right-2.5 rounded-full border border-white/20 bg-black/80 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm transition hover:bg-[#f97316] hover:text-black"
+                >
+                  🔍 Ver foto
+                </button>
+              </div>
+
+              <!-- Informações do Bolo -->
+              <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                <div>
+                  <h3 class="font-display text-lg sm:text-xl font-bold leading-snug text-[#fff8f2]">
+                    ${item.name}
+                  </h3>
+                  <p class="mt-1.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#c4b5ab]">
+                    <span class="text-[#f97316]">🍰</span>
+                    ${item.yieldText}
+                  </p>
+                </div>
+
+                <div class="mt-5 space-y-3">
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-xs uppercase tracking-wider text-[#c4b5ab]">Valor</span>
+                    <span class="text-2xl font-extrabold text-[#f97316]">${formatBRL(item.price)}</span>
+                  </div>
+                  <div id="card-action-${item.id}">
+                    ${buildCardActionHTML(item.id)}
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section id="${section.id}" class="${sectionWrapperClass}">
+            <div class="mb-6 text-center sm:text-left">
+              ${headerBadge}
+              <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1">
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wide ${isXmas ? 'text-[#f59e0b]' : 'text-[#f97316]'}">
+                  ${section.title}
+                </h2>
+                <p class="text-xs sm:text-sm text-[#c4b5ab]">${section.subtitle}</p>
+              </div>
+              <div class="mt-3 h-[2px] w-full rounded-full bg-gradient-to-r ${isXmas ? 'from-[#f59e0b] via-[#f97316]/60 to-transparent' : 'from-[#f97316] via-[#f97316]/40 to-transparent'}"></div>
+            </div>
+
+            <div class="grid ${gridCols}">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function refreshCardAction(productId) {
+      const slot = document.getElementById(`card-action-${productId}`);
+      if (slot) {
+        slot.innerHTML = buildCardActionHTML(productId);
+      }
+    }
+
+    // =========================================================================
+    // 6. GERENCIAMENTO DO CARRINHO E CÁLCULOS EM TEMPO REAL
+    // =========================================================================
+    function updateCart(productId, delta) {
+      const current = cart[productId] || 0;
+      const next = current + delta;
+
+      if (next <= 0) {
+        delete cart[productId];
+        if (current > 0) showToast('Item removido do carrinho.');
+      } else {
+        cart[productId] = next;
+        if (delta > 0 && ALL_PRODUCTS[productId]) {
+          showToast(`${ALL_PRODUCTS[productId].name} adicionado!`);
+        }
+      }
+
+      refreshCardAction(productId);
+      updateCartUI();
+      hideValidationAlert();
+    }
+
+    function removeFromCart(productId) {
+      delete cart[productId];
+      refreshCardAction(productId);
+      updateCartUI();
+      showToast('Item removido do carrinho.');
+    }
+
+    function getCartTotals() {
+      let totalQty = 0;
+      let subtotal = 0;
+      Object.keys(cart).forEach(function (id) {
+        const qty = cart[id];
+        const prod = ALL_PRODUCTS[id];
+        if (prod && qty > 0) {
+          totalQty += qty;
+          subtotal += prod.price * qty;
+        }
+      });
+      const delivery = totalQty > 0 ? DELIVERY_FEE : 0;
+      const total = subtotal + delivery;
+      return { totalQty, subtotal, delivery, total };
+    }
+
+    function getSelectedRadioValue(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : '';
+    }
+
+    function updateFinancialSummary() {
+      const { subtotal, total } = getCartTotals();
+      const remainingMethod = getSelectedRadioValue('payment-remaining');
+      const isFullUpfront = remainingMethod === 'Pagar 100% antecipado agora (Online)';
+
+      const depositAmount = isFullUpfront ? total : total / 2;
+      const remainingAmount = isFullUpfront ? 0 : total - depositAmount;
+
+      const topSubEl = document.getElementById('top-summary-subtotal');
+      const topTotEl = document.getElementById('top-summary-total');
+      const finalTotEl = document.getElementById('final-summary-total');
+      const depLabelEl = document.getElementById('final-summary-deposit-label');
+      const depEl = document.getElementById('final-summary-deposit');
+      const remLabelEl = document.getElementById('final-summary-remaining-label');
+      const remEl = document.getElementById('final-summary-remaining');
+
+      if (topSubEl) topSubEl.textContent = formatBRL(subtotal);
+      if (topTotEl) topTotEl.textContent = formatBRL(total);
+      if (finalTotEl) finalTotEl.textContent = formatBRL(total);
+
+      if (depLabelEl) {
+        depLabelEl.textContent = isFullUpfront
+          ? '🔐 Pagamento Online Agora (100%)'
+          : '🔐 Sinal Online Agora (50%)';
+      }
+      if (depEl) depEl.textContent = formatBRL(depositAmount);
+
+      if (remLabelEl) {
+        remLabelEl.textContent = isFullUpfront
+          ? '✅ Restante na Entrega (100% antecipado)'
+          : '🛵 Restante na Entrega (50%)';
+      }
+      if (remEl) remEl.textContent = formatBRL(remainingAmount);
+    }
+
+    function updateCartUI() {
+      const { totalQty, total } = getCartTotals();
+
+      const navCount = document.getElementById('nav-cart-count');
+      if (navCount) navCount.textContent = totalQty;
+
+      // Barra flutuante inferior
+      const floatingBar = document.getElementById('floating-cart-bar');
+      const modalOpen = !document.getElementById('cart-modal').classList.contains('hidden');
+      if (floatingBar) {
+        if (totalQty > 0 && !modalOpen) {
+          floatingBar.classList.remove('hidden');
+          document.getElementById('floating-cart-qty').textContent = totalQty;
+          document.getElementById('floating-cart-total').textContent = formatBRL(total);
+        } else {
+          floatingBar.classList.add('hidden');
+        }
+      }
+
+      const listEl = document.getElementById('cart-items-list');
+      const contentWrapper = document.getElementById('cart-content-wrapper');
+      if (!listEl || !contentWrapper) return;
+
+      if (totalQty === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-[#574840]/60 bg-[#1a120f] p-8 text-center">
+            <p class="text-3xl mb-2">🍰</p>
+            <p class="font-display text-base font-bold text-white">Seu carrinho está vazio</p>
+            <p class="mt-1 text-xs text-[#c4b5ab]">Adicione seus bolos favoritos no cardápio para montar sua encomenda!</p>
+          </div>
+        `;
+        contentWrapper.classList.add('hidden');
+        return;
+      }
+
+      contentWrapper.classList.remove('hidden');
+
+      listEl.innerHTML = Object.keys(cart).map(function (id) {
+        const qty = cart[id];
+        const item = ALL_PRODUCTS[id];
+        if (!item) return '';
+        const safeName = escapeAttr(item.name);
+        const thumbSrc = getInitialImageSrc(item.imageId);
+
+        return `
+          <div class="flex items-center gap-3 rounded-2xl border border-[#574840]/60 bg-[#1a120f] p-3">
+            <img
+              src="${thumbSrc}"
+              alt="${safeName}"
+              data-base-id="${item.imageId}"
+              data-ext-index="0"
+              data-fallback-label="${safeName}"
+              data-is-logo="false"
+              onload="handleSmartImageLoad(this)"
+              onerror="handleSmartImageError(this)"
+              class="h-16 w-16 shrink-0 rounded-xl object-cover bg-[#0b0706]"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-bold text-white">${item.cartName}</p>
+              <p class="text-xs text-[#c4b5ab]">${formatBRL(item.price)} cada</p>
+              <p class="mt-0.5 text-xs font-extrabold text-[#f97316]">${formatBRL(item.price * qty)}</p>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+              <div class="flex items-center gap-1.5 rounded-lg border border-[#f97316]/50 bg-[#0b0706] p-0.5">
+                <button type="button" onclick="updateCart('${id}', -1)" aria-label="Remover 1 unidade" class="flex h-7 w-7 items-center justify-center rounded-md text-[#f97316] font-extrabold transition hover:bg-[#f97316] hover:text-black">−</button>
+                <span class="min-w-[20px] text-center text-xs font-bold text-white">${qty}</span>
+                <button type="button" onclick="updateCart('${id}', 1)" aria-label="Adicionar 1 unidade" class="flex h-7 w-7 items-center justify-center rounded-md bg-[#f97316] text-black font-extrabold transition hover:bg-[#fb923c]">+</button>
+              </div>
+              <button type="button" onclick="removeFromCart('${id}')" class="text-[11px] text-[#c4b5ab] hover:text-red-400 underline">Remover</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateFinancialSummary();
+    }
+
+    // =========================================================================
+    // 7. MODAIS (CARRINHO E LIGHTBOX)
+    // =========================================================================
+    function openCartModal() {
+      const modal = document.getElementById('cart-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      updateCartUI();
+    }
+
+    function closeCartModal() {
+      const modal = document.getElementById('cart-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      updateCartUI();
+    }
+
+    function openLightbox(productId) {
+      const item = ALL_PRODUCTS[productId];
+      if (!item) return;
+
+      const cardImg = document.getElementById(`product-img-${productId}`);
+      const lightboxImg = document.getElementById('lightbox-img');
+      const activeSrc =
+        (cardImg && cardImg.currentSrc) ||
+        (cardImg && cardImg.getAttribute('src')) ||
+        getInitialImageSrc(item.imageId);
+
+      lightboxImg.dataset.baseId = item.imageId;
+      lightboxImg.dataset.extIndex = '0';
+      lightboxImg.dataset.fallbackLabel = item.name;
+      lightboxImg.dataset.isLogo = 'false';
+      lightboxImg.dataset.isFallback = (cardImg && cardImg.dataset.isFallback === 'true') ? 'true' : 'false';
+
+      if (lightboxImg.dataset.isFallback === 'true') {
+        lightboxImg.onerror = null;
+      } else {
+        lightboxImg.onerror = function () {
+          handleSmartImageError(this);
+        };
+      }
+
+      lightboxImg.src = activeSrc;
+      lightboxImg.alt = item.name;
+
+      document.getElementById('lightbox-title').textContent = item.name;
+      document.getElementById('lightbox-yield').textContent = item.yieldText;
+      document.getElementById('lightbox-price').textContent = formatBRL(item.price);
+
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeLightbox();
+      }
+    });
+
+    // =========================================================================
+    // 8. LOCALIZAÇÃO E OPÇÕES DE PAGAMENTO
+    // =========================================================================
+    function selectLocationMode(mode) {
+      locationMode = mode;
+      const btnIta = document.getElementById('btn-loc-itaipuacu');
+      const btnFora = document.getElementById('btn-loc-fora');
+      const itaFields = document.getElementById('itaipuacu-fields');
+      const foraNotice = document.getElementById('fora-area-notice');
+
+      if (mode === 'itaipuacu') {
+        btnIta.classList.add('is-active');
+        btnFora.classList.remove('is-active');
+        itaFields.classList.remove('hidden');
+        foraNotice.classList.add('hidden');
+      } else {
+        btnFora.classList.add('is-active');
+        btnIta.classList.remove('is-active');
+        itaFields.classList.add('hidden');
+        foraNotice.classList.remove('hidden');
+      }
+
+      hideValidationAlert();
+    }
+
+    function syncPaymentRadios() {
+      // Atualiza visual selecionado dos cards de Passo A e Passo B
+      document.querySelectorAll('#deposit-options-group .radio-option-card, #remaining-options-group .radio-option-card').forEach(function (card) {
+        const input = card.querySelector('input[type="radio"]');
+        if (input && input.checked) {
+          card.classList.add('is-selected');
+        } else {
+          card.classList.remove('is-selected');
+        }
+      });
+
+      // Mostra campo de troco somente se "Dinheiro na entrega" estiver marcado
+      const remainingMethod = getSelectedRadioValue('payment-remaining');
+      const cashWrapper = document.getElementById('cash-change-wrapper');
+      if (cashWrapper) {
+        if (remainingMethod === 'Dinheiro na entrega') {
+          cashWrapper.classList.remove('hidden');
+        } else {
+          cashWrapper.classList.add('hidden');
+        }
+      }
+
+      updateFinancialSummary();
+      hideValidationAlert();
+    }
+
+    // =========================================================================
+    // 9. VALIDAÇÃO COMPLETA EM JAVASCRIPT + ENVIO GARANTIDO PARA O WHATSAPP
+    // =========================================================================
+    function clearFieldError(el) {
+      if (el) {
+        el.classList.remove('field-invalid');
+      }
+    }
+
+    function clearAllFieldErrors() {
+      document.querySelectorAll('.field-invalid').forEach(function (el) {
+        el.classList.remove('field-invalid');
+      });
+    }
+
+    function hideValidationAlert() {
+      const box = document.getElementById('validation-alert');
+      if (box) box.classList.add('hidden');
+    }
+
+    function showValidationAlert(errors, firstInvalidElement) {
+      const box = document.getElementById('validation-alert');
+      const list = document.getElementById('validation-alert-list');
+      if (!box || !list) return;
+
+      list.innerHTML = errors.map(function (msg) {
+        return `<li>${msg}</li>`;
+      }).join('');
+      box.classList.remove('hidden');
+
+      if (firstInvalidElement) {
+        firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof firstInvalidElement.focus === 'function') {
+          setTimeout(function () {
+            try { firstInvalidElement.focus({ preventScroll: true }); } catch (err) {}
+          }, 320);
+        }
+      } else {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function handleFinalizeOrder() {
+      try {
+        clearAllFieldErrors();
+        hideValidationAlert();
+
+        const errors = [];
+        let firstInvalidEl = null;
+
+        function registerError(message, element) {
+          errors.push(message);
+          if (element) {
+            element.classList.add('field-invalid');
+            if (!firstInvalidEl) {
+              firstInvalidEl = element;
+            }
+          }
+        }
+
+        // 1. Verifica se há itens no carrinho
+        const { totalQty, subtotal, delivery, total } = getCartTotals();
+        if (totalQty === 0) {
+          registerError('Adicione pelo menos um bolo ao carrinho antes de finalizar.', null);
+        }
+
+        // 2. Verifica se cliente mora em Itaipuaçu
+        if (locationMode !== 'itaipuacu') {
+          const foraNotice = document.getElementById('fora-area-notice');
+          registerError('Nossas entregas são exclusivas para Itaipuaçu / Maricá - RJ. Para combinar retirada, use o botão de WhatsApp no aviso de localização acima.', foraNotice);
+        } else {
+          // Campos de endereço obrigatórios em Itaipuaçu
+          const streetEl = document.getElementById('customer-street');
+          const numberEl = document.getElementById('customer-number');
+          const neighborhoodEl = document.getElementById('customer-neighborhood');
+
+          if (!streetEl || !streetEl.value.trim()) {
+            registerError('Preencha o nome da Rua / Avenida.', streetEl);
+          }
+          if (!numberEl || !numberEl.value.trim()) {
+            registerError('Preencha o Número, Quadra ou Lote.', numberEl);
+          }
+          if (!neighborhoodEl || !neighborhoodEl.value.trim()) {
+            registerError('Preencha o Bairro ou Ponto de Referência em Itaipuaçu.', neighborhoodEl);
+          }
+        }
+
+        // 3. Dados do cliente e da encomenda
+        const nameEl = document.getElementById('customer-name');
+        const dateEl = document.getElementById('order-date');
+        const timeEl = document.getElementById('order-time');
+        const minDate = getTomorrowDateISO();
+
+        if (!nameEl || !nameEl.value.trim()) {
+          registerError('Preencha o seu Nome completo.', nameEl);
+        }
+
+        if (!dateEl || !dateEl.value) {
+          registerError('Escolha a Data da entrega (mínimo 1 dia de antecedência).', dateEl);
+        } else if (dateEl.value < minDate) {
+          registerError('A data escolhida precisa ter pelo menos 1 dia de antecedência (selecione a partir de amanhã).', dateEl);
+        }
+
+        if (!timeEl || !timeEl.value) {
+          registerError('Selecione o Horário preferencial.', timeEl);
+        }
+
+        // 4. Opções de pagamento
+        const depositMethod = getSelectedRadioValue('payment-deposit');
+        const remainingMethod = getSelectedRadioValue('payment-remaining');
+
+        if (!depositMethod) {
+          registerError('Selecione como deseja pagar os 50% online agora (Passo A).', document.getElementById('deposit-options-group'));
+        }
+        if (!remainingMethod) {
+          registerError('Selecione como deseja pagar os outros 50% (Passo B).', document.getElementById('remaining-options-group'));
+        }
+
+        // Se houver qualquer pendência, exibe o alerta visível e foca o primeiro campo inválido
+        if (errors.length > 0) {
+          showValidationAlert(errors, firstInvalidEl);
+          return;
+        }
+
+        // Tudo validado! Coleta valores limpos
+        const customerName = nameEl.value.trim();
+        const orderDateBR = formatDateBR(dateEl.value);
+        const orderTime = timeEl.value;
+        const street = document.getElementById('customer-street').value.trim();
+        const number = document.getElementById('customer-number').value.trim();
+        const neighborhood = document.getElementById('customer-neighborhood').value.trim();
+        const cashChange = (document.getElementById('cash-change').value || '').trim();
+        const notes = (document.getElementById('customer-notes').value || '').trim();
+
+        const isFullUpfront = remainingMethod === 'Pagar 100% antecipado agora (Online)';
+        const depositAmount = isFullUpfront ? total : total / 2;
+        const remainingAmount = isFullUpfront ? 0 : total - depositAmount;
+
+        const itemsLines = Object.keys(cart).map(function (id) {
+          const qty = cart[id];
+          const item = ALL_PRODUCTS[id];
+          return `• ${qty}x ${item.cartName} — ${formatBRL(item.price * qty)}`;
+        }).join('\n');
+
+        let remainingText = remainingMethod;
+        if (remainingMethod === 'Dinheiro na entrega' && cashChange) {
+          remainingText += ` (Troco: ${cashChange})`;
+        }
+
+        const msgLines = [
+          `🧡 *NOVO PEDIDO DE ENCOMENDA — BELLO'S BOLLOS* 🍰`,
+          ``,
+          `🛒 *ITENS DO PEDIDO:*`,
+          itemsLines,
+          ``,
+          `💰 *RESUMO DE VALORES:*`,
+          `• Subtotal: ${formatBRL(subtotal)}`,
+          `• Taxa de entrega (Itaipuaçu): ${formatBRL(delivery)}`,
+          `• *TOTAL DO PEDIDO: ${formatBRL(total)}*`,
+          ``,
+          `💳 *PAGAMENTO COMBINADO:*`,
+          isFullUpfront
+            ? `• *Pagamento Online Agora (100%):* *${formatBRL(depositAmount)}* — ${depositMethod}`
+            : `• *Sinal Online Agora (50%):* *${formatBRL(depositAmount)}* — ${depositMethod}`,
+          isFullUpfront
+            ? `• *Restante na Entrega:* *R$ 0,00* (${remainingText})`
+            : `• *Restante na Entrega (50%):* *${formatBRL(remainingAmount)}* — ${remainingText}`,
+          ``,
+          `📅 *DATA E HORÁRIO:*`,
+          `• Data da entrega: ${orderDateBR}`,
+          `• Horário preferencial: ${orderTime}`,
+          ``,
+          `👤 *DADOS DO CLIENTE E ENTREGA:*`,
+          `• Nome: ${customerName}`,
+          `• Endereço: ${street}, Nº ${number}`,
+          `• Bairro/Referência: ${neighborhood} — Itaipuaçu / Maricá - RJ`
+        ];
+
+        if (notes) {
+          msgLines.push(``, `📝 *Observações:* ${notes}`);
+        }
+
+        msgLines.push(``, `_Pedido enviado pelo Cardápio Digital Bello's Bollos_ 🧡`);
+
+        const finalMessage = msgLines.join('\n');
+        lastGeneratedMessage = finalMessage;
+
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(finalMessage)}`;
+
+        // Exibe imediatamente a caixa de confirmação com link direto e botão de copiar
+        const confirmBox = document.getElementById('whatsapp-confirm-box');
+        const directLink = document.getElementById('whatsapp-direct-link');
+        if (directLink) directLink.href = waUrl;
+        if (confirmBox) {
+          confirmBox.classList.remove('hidden');
+          confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Abre o WhatsApp de forma compatível com iPhone, Android e Desktop
+        if (isMobileDevice()) {
+          window.location.href = waUrl;
+        } else {
+          const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+          if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+            window.location.href = waUrl;
+          }
+        }
+      } catch (err) {
+        showValidationAlert([
+          'Ocorreu um problema inesperado ao montar o pedido. Verifique os campos preenchidos e tente novamente.'
+        ], null);
+      }
+    }
+
+    // Copia o resumo formatado do pedido usando document.execCommand('copy') para funcionar em qualquer navegador/iframe
+    function copyOrderSummary() {
+      try {
+        if (!lastGeneratedMessage) return;
+
+        const tempArea = document.createElement('textarea');
+        tempArea.value = lastGeneratedMessage;
+        tempArea.setAttribute('readonly', '');
+        tempArea.style.position = 'fixed';
+        tempArea.style.top = '-9999px';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        tempArea.setSelectionRange(0, tempArea.value.length);
+
+        const copied = document.execCommand('copy');
+        document.body.removeChild(tempArea);
+
+        const btn = document.getElementById('btn-copy-summary');
+        if (copied && btn) {
+          const originalText = btn.textContent;
+          btn.textContent = '✅ Resumo copiado! Agora é só colar no WhatsApp';
+          showToast('Resumo do pedido copiado!');
+          setTimeout(function () {
+            btn.textContent = originalText;
+          }, 2600);
+        }
+      } catch (err) {
+        showToast('Toque no botão verde acima para abrir direto no WhatsApp.');
+      }
+    }
+
+    // =========================================================================
+    // 10. INICIALIZAÇÃO
+    // =========================================================================
+    (function init() {
+      const dateInput = document.getElementById('order-date');
+      if (dateInput) {
+        dateInput.min = getTomorrowDateISO();
+      }
+      renderMenu();
+      syncPaymentRadios();
+      updateCartUI();
+    })();
+  </script>
+</body>
+</html>
